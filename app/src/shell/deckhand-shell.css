@@ -38,8 +38,10 @@
 .dh-composer textarea { width: 100%; box-sizing: border-box; resize: none; border: 0; outline: none; background: transparent; color: inherit; font: 14px var(--sans); min-height: 48px; }
 .dh-composer textarea::placeholder { color: hsl(140 10% 48%); }
 .dh-composer-bar { display: flex; align-items: center; gap: 8px; }
-.dh-composer-tool { color: hsl(140 10% 55%); display: grid; place-items: center; }
-.dh-model { margin-left: auto; color: hsl(28 80% 60%); font: 13px var(--sans); }
+.dh-composer-tool { position: relative; color: hsl(140 10% 55%); display: grid; place-items: center; cursor: pointer; }
+.dh-composer-tool input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dh-file { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--sans); color: hsl(140 12% 70%); }
+.dh-model { margin-left: auto; color: hsl(28 80% 60%); font: 13px var(--sans); background: transparent; border: 0; }
 .dh-send { width: 28px; height: 28px; border: 0; border-radius: 50%; background: hsl(145 63% 38%); color: hsl(150 40% 8%); display: grid; place-items: center; cursor: pointer; }
 .dh-send:disabled { opacity: 0.45; cursor: default; }
 .dh-home-foot { display: flex; justify-content: space-between; margin-top: 8px; font: 12px var(--sans); color: hsl(140 10% 55%); }

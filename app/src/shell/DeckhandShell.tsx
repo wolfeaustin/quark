@@ -2,7 +2,7 @@
 // and the empty-state composer. Workspace menus sit above the breadcrumb. Quark's
 // screens (the open conversation, the work board, decisions, and the rest) render
 // in the main column.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { href, Route, go } from "../nav";
 import { RouteView } from "../routes";
@@ -32,6 +32,10 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [harness, setHarness] = useState("");
+  const [model, setModel] = useState("");
+  const [models, setModels] = useState<{ id: string; label: string }[]>([]);
+  const [file, setFile] = useState<File | null>(null);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -46,18 +50,46 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
   );
   const openId = "id" in route ? route.id : "project" in route ? route.project : undefined;
 
+  useEffect(() => {
+    let stop = false;
+    void api.harnesses().then(async (list) => {
+      const usable = list.filter((h) => h.roles.includes("coordinator"));
+      const pick = usable.find((h) => h.install.installed) ?? usable[0];
+      if (!pick || stop) return;
+      setHarness(pick.id);
+      try {
+        const catalog = await api.harnessModels(pick.id);
+        if (stop) return;
+        setModels(catalog.models.map((m) => ({ id: m.id, label: m.id })));
+        const preferred = catalog.models.find((m) => m.default) ?? catalog.models[0];
+        if (preferred) setModel(preferred.id);
+      } catch {
+        if (!stop) setModels([]);
+      }
+    }).catch(() => { if (!stop) setModels([]); });
+    return () => { stop = true; };
+  }, []);
+
   async function startThread() {
     const text = draft.trim();
     if (!text || busy) return;
     setBusy(true);
     setErr("");
     try {
-      const created = await api.createProject({ name: text.split("\n")[0].slice(0, 80), goal: text });
-      // A message from the composer is a thread. It stays out of Overview until someone
-      // starts a project, or a ticket arrives and dispatch creates one.
-      await api.setProjectHidden(created.id, true);
+      // A composer message is a thread: its own coordinator, kept out of Overview by the
+      // thread glyph. It is not hidden, so a decision or a pull request from it still shows.
+      // A project is the explicit form, or a ticket. Both stay gated: a draft waits for a person.
+      const created = await api.createProject({
+        name: text.split("\n")[0].slice(0, 80),
+        goal: text,
+        delivery: "gated",
+        ...(harness ? { agent_config: { harness, model: model || null } } : {}),
+      });
+      await api.setProjectIcon(created.id, { icon: "thread" });
+      if (file) await api.attach(created.id, file, file.name);
       await api.sendChat(created.id, text);
       setDraft("");
+      setFile(null);
       go({ name: "project", id: created.id });
     } catch (e) {
       setErr(e instanceof Error ? e.message : "The thread did not start");
@@ -84,7 +116,7 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
         <a className="dh-rail-btn" href={href({ name: "inbox" })} aria-label="Decisions" title="Decisions">
           <RailIcon d="M5 6h14v10H5zM8 10h8M8 13h5" />
         </a>
-        <a className="dh-rail-btn" href={href({ name: "defaults" })} aria-label="Settings" title="Settings">
+        <a className="dh-rail-btn" href="/deckhand/settings" aria-label="Workspace settings" title="Workspace settings">
           <RailIcon d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2M12 19v2M3 12h2M19 12h2" />
         </a>
       </nav>
@@ -150,6 +182,11 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
               busy={busy}
               err={err}
               editorHref={editorHref}
+              model={model}
+              models={models}
+              fileName={file?.name ?? ""}
+              onFile={setFile}
+              onModel={setModel}
               onSend={() => void startThread()}
             />
           ) : (
@@ -161,12 +198,17 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
   );
 }
 
-function Home({ draft, setDraft, busy, err, editorHref, onSend }: {
+function Home({ draft, setDraft, busy, err, editorHref, model, models, fileName, onFile, onModel, onSend }: {
   draft: string;
   setDraft: (v: string) => void;
   busy: boolean;
   err: string;
   editorHref: string;
+  model: string;
+  models: { id: string; label: string }[];
+  fileName: string;
+  onFile: (f: File | null) => void;
+  onModel: (id: string) => void;
   onSend: () => void;
 }) {
   return (
@@ -191,10 +233,18 @@ function Home({ draft, setDraft, busy, err, editorHref, onSend }: {
             }}
           />
           <div className="dh-composer-bar">
-            <span className="dh-composer-tool" aria-hidden="true">
+            <label className="dh-composer-tool">
               <RailIcon d="M8 12v6h8v-6M12 4v8M9 7l3-3 3 3" />
-            </span>
-            <span className="dh-model">Opus 5.5 Medium</span>
+              <input type="file" aria-label="Attach a file" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+            </label>
+            {fileName ? <span className="dh-file">{fileName}</span> : null}
+            {models.length > 0 ? (
+              <select className="dh-model" aria-label="Model" value={model} onChange={(e) => onModel(e.target.value)}>
+                {models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </select>
+            ) : (
+              <span className="dh-model">{model || harnessLabel(model)}</span>
+            )}
             <button type="submit" className="dh-send" aria-label="Send" disabled={busy || !draft.trim()}>
               <RailIcon d="M12 19V5M6 11l6-6 6 6" />
             </button>
@@ -202,12 +252,16 @@ function Home({ draft, setDraft, busy, err, editorHref, onSend }: {
         </form>
         <div className="dh-home-foot">
           <a href={href({ name: "new" })}>or start a project</a>
-          <span>Full access</span>
+          <span>Drafts wait for you</span>
         </div>
         {err ? <p className="dh-home-err" role="alert">{err}</p> : null}
       </div>
     </div>
   );
+}
+
+function harnessLabel(model: string): string {
+  return model || "Workspace model";
 }
 
 function RailIcon({ d }: { d: string }) {

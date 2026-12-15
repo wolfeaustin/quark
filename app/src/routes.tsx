@@ -25,6 +25,8 @@ import { Catalogue } from "./screens/Catalogue";
 import { Setup } from "./screens/Setup";
 import { Updates } from "./screens/Updates";
 import { ProjectFrame } from "./shell/ProjectHeader";
+import { WorkspaceBoard } from "./screens/WorkspaceBoard";
+import { WorkspaceIssues, WorkspaceMemory, WorkspaceMetrics } from "./screens/WorkspaceLists";
 
 type Screens = { [N in Route["name"]]: (r: Extract<Route, { name: N }>) => React.ReactNode };
 
@@ -32,6 +34,10 @@ const framed = (r: Route, project: string, node: React.ReactNode) => <ProjectFra
 
 export const SCREENS: Screens = {
   projects: () => <Projects />,
+  board: () => <WorkspaceBoard />,
+  allIssues: () => <WorkspaceIssues />,
+  allMemory: () => <WorkspaceMemory />,
+  allMetrics: () => <WorkspaceMetrics />,
   new: () => <NewProject onCreated={(id) => go({ name: "project", id })} />,
   import: (r) => <ImportProjects key={r.source ?? ""} source={r.source} />,
   project: (r) => framed(r, r.id, <Conversation key={r.id} id={r.id} />),

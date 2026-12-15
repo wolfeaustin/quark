@@ -73,6 +73,21 @@
 .dock-note { padding: 6px 4px 0; font-size: 12px; color: var(--fg-dim); }
 .dock-note.bad { color: var(--red); }
 
+/* Deckhand mark, in the list and on the breadcrumb. */
+.dh-mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); color: var(--background); font: 700 11px var(--sans); display: grid; place-items: center; flex: none; }
+
+/* Workspace menus above the breadcrumb. The row lists every project. */
+.ws-bar { flex: none; border-bottom: 1px solid var(--line); background: var(--background); }
+.ws-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; overflow-x: auto; }
+.ws-tab { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-bottom: 2px solid transparent; text-decoration: none; font: 13px var(--sans); color: var(--fg-dim); }
+.ws-tab:hover { color: var(--fg); }
+.ws-tab.on { color: var(--fg); border-bottom-color: var(--accent); }
+.ws-crumb { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 16px 8px; color: var(--fg-dim); font: 13px var(--sans); }
+.ws-sep { color: var(--fg-faint); }
+.ws-here { color: var(--fg); }
+.ws-card { display: flex; flex-direction: column; gap: 4px; }
+.ws-card .worker-card { margin: 0; }
+
 /* The project header and its tabs. */
 /* Long text: the name truncates to leave the tabs and Settings (about 900px) their row; on a narrow
    window the tabs wrap to a row of their own instead of being squeezed or hidden. */

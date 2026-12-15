@@ -72,12 +72,7 @@ export function ProjectHeader({ project: pid, current }: { project: string; curr
   );
 }
 
-/** A project screen under its header. */
-export function ProjectFrame({ route, project, children }: { route: Route; project: string; children: React.ReactNode }) {
-  return (
-    <>
-      <ProjectHeader project={project} current={tabOf(route)!} />
-      {children}
-    </>
-  );
+/** A project screen. Its tabs live on the workspace bar, above the breadcrumb. */
+export function ProjectFrame({ children }: { route: Route; project: string; children: React.ReactNode }) {
+  return <>{children}</>;
 }

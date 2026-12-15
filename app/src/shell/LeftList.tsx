@@ -5,7 +5,7 @@ import React, { useMemo, useState } from "react";
 import { href, Route, useRoute } from "../nav";
 import { api } from "../api";
 import { setCollections, useCapabilities, useStore } from "../store";
-import { ProductMark, CountBadge, Icon, Menu, MenuGroup, ProjectMark, Row, TextInput } from "../ui";
+import { CountBadge, Icon, Menu, MenuGroup, ProjectMark, Row, TextInput } from "../ui";
 import { useLabels } from "../persona";
 import { leftListGroups, ProjectGroup, visibleProjects } from "./groups";
 import { useShowHidden } from "./reveal";
@@ -47,8 +47,8 @@ export function LeftList({ mod }: { mod: string }) {
     <nav className="left-list sidebar" aria-label="Projects">
       <div className="drag-strip" data-tauri-drag-region />
       <div className="ll-head">
-        <ProductMark size={20} className="ll-logo" />
-        <a className="ll-brand" href={href({ name: "projects" })}>Quark</a>
+        <span className="dh-mark" aria-hidden="true">D</span>
+        <a className="ll-brand" href={href({ name: "projects" })}>Deckhand</a>
         <AppMenu />
         <a className="ll-new" href={href({ name: "new" })} aria-label="New project" title="New project" data-testid="nav-new-project">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>

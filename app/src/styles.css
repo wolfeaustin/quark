@@ -5,9 +5,9 @@
    from a few variables. Color is kept for meaning (status, diff, the one accent).
    New CSS uses these tokens (or the short aliases further down), never raw hex. */
 :root {
-  --theme-hue: 230;
-  --theme-saturation: 6%;
-  --background-lightness: 8%;
+  --theme-hue: 148;
+  --theme-saturation: 22%;
+  --background-lightness: 4%;
   --content-lightness: 90%;
   --background: hsl(var(--theme-hue) var(--theme-saturation) var(--background-lightness));
   --content: hsl(var(--theme-hue) var(--theme-saturation) var(--content-lightness));
@@ -43,7 +43,7 @@
   --text-dim: color-mix(in srgb, var(--content) var(--text-dim-strength), var(--background));
   --text-faint: color-mix(in srgb, var(--content) var(--text-faint-strength), var(--background));
 
-  --accent: hsl(211 92% 62%);
+  --accent: hsl(145 63% 42%);
   --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
   --link: #7dd3fc;
   --green: #4ade80;

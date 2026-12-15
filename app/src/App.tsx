@@ -4,6 +4,7 @@ import { resumeWorkspace, useCapabilities, useStore } from "./store";
 import { QuarkLoader, WAKING_LINES } from "./ui/QuarkLoader";
 import { openRemotePanel, StatusBar } from "./shell/StatusBar";
 import { LeftList } from "./shell/LeftList";
+import { WorkspaceBar } from "./shell/WorkspaceBar";
 import { Dock, MOD } from "./shell/Dock";
 import { ShellDrawer, ShellToggle, toggleShellDrawer } from "./shell/ShellDrawer";
 import { goNextAttention, useAttention } from "./shell/NextAttention";
@@ -60,6 +61,7 @@ export function App() {
     <div className="app">
       <LeftList mod={MOD} />
       <main className="main">
+        <WorkspaceBar />
         <AuthExpiredBar />
         <WorkspaceAsleepBar />
         {health && caps.updates && <UpdateBar />}

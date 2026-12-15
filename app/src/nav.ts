@@ -6,6 +6,10 @@ import { useSyncExternalStore } from "react";
 // here and one in `routes.tsx`.
 export const ROUTES = {
   projects: "", // All projects: what needs you, open PRs, one card per project
+  board: "work", // every project's workers, one column per state
+  allIssues: "issues", // every project's issue list
+  allMemory: "memory", // memory proposals across every project
+  allMetrics: "metrics", // spend and workers across every project
   new: "new", // create a Project
   import: "import/:source?", // import Projects from another tool, optionally with its source chosen
   project: "p/:id", // the project's Agents tab: its coordinator, and the project panel beside it

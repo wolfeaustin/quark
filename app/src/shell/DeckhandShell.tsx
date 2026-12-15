@@ -60,7 +60,7 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
       try {
         const catalog = await api.harnessModels(pick.id);
         if (stop) return;
-        setModels(catalog.models.map((m) => ({ id: m.id, label: m.id })));
+        setModels(catalog.models.map((m) => ({ id: m.id, label: modelName(m.id) })));
         const preferred = catalog.models.find((m) => m.default) ?? catalog.models[0];
         if (preferred) setModel(preferred.id);
       } catch {
@@ -134,17 +134,18 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
         </label>
         <div className="dh-threads">
           <a className={"dh-thread" + (home ? " on" : "")} href={href({ name: "projects" })}>
-            <span className="dh-thread-mark" aria-hidden="true" />
-            <span className="dh-thread-title">Deckhand</span>
+            <span className="dh-thread-line">
+              <ThreadMark />
+              <span className="dh-thread-title">Deckhand</span>
+            </span>
           </a>
           {rows.map((p) => (
             <a key={p.id} className={"dh-thread" + (openId === p.id ? " on" : "")} href={href({ name: "project", id: p.id })}>
-              <span className="dh-thread-mark" aria-hidden="true" />
-              <span className="dh-thread-copy">
+              <span className="dh-thread-line">
+                <ThreadMark />
                 <span className="dh-thread-title">{p.name}</span>
-                {p.goal && p.goal !== p.name ? <span className="dh-thread-sub">{p.goal}</span> : null}
+                <span className="dh-thread-age">{age(p.updated_at)}</span>
               </span>
-              <span className="dh-thread-age">{age(p.updated_at)}</span>
             </a>
           ))}
         </div>
@@ -154,9 +155,11 @@ export function DeckhandShell({ route, banners }: { route: Route; banners: React
         </button>
         {settledOpen && settled.map((p) => (
           <a key={p.id} className="dh-thread settled" href={href({ name: "project", id: p.id })}>
-            <span className="dh-thread-mark" aria-hidden="true" />
-            <span className="dh-thread-title">{p.name}</span>
-            <span className="dh-thread-age">{age(p.updated_at)}</span>
+            <span className="dh-thread-line">
+              <ThreadMark />
+              <span className="dh-thread-title">{p.name}</span>
+              <span className="dh-thread-age">{age(p.updated_at)}</span>
+            </span>
           </a>
         ))}
         <a className="dh-usage" href={href({ name: "allMetrics" })}>
@@ -221,6 +224,7 @@ function Home({ draft, setDraft, busy, err, editorHref, model, models, fileName,
       </aside>
       <div className="dh-home-copy">
         <h1>What should we build in Deckhand?</h1>
+        <a className="dh-start" href={href({ name: "new" })}>or start a project</a>
         <form className="dh-composer" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
           <textarea
             data-testid="dock"
@@ -238,20 +242,13 @@ function Home({ draft, setDraft, busy, err, editorHref, model, models, fileName,
               <input type="file" aria-label="Attach a file" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             </label>
             {fileName ? <span className="dh-file">{fileName}</span> : null}
-            {models.length > 0 ? (
-              <select className="dh-model" aria-label="Model" value={model} onChange={(e) => onModel(e.target.value)}>
-                {models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-              </select>
-            ) : (
-              <span className="dh-model">{model || harnessLabel(model)}</span>
-            )}
+            <ModelChip model={model} models={models} onModel={onModel} />
             <button type="submit" className="dh-send" aria-label="Send" disabled={busy || !draft.trim()}>
               <RailIcon d="M12 19V5M6 11l6-6 6 6" />
             </button>
           </div>
         </form>
         <div className="dh-home-foot">
-          <a href={href({ name: "new" })}>or start a project</a>
           <span>Drafts wait for you</span>
         </div>
         {err ? <p className="dh-home-err" role="alert">{err}</p> : null}
@@ -260,8 +257,73 @@ function Home({ draft, setDraft, busy, err, editorHref, model, models, fileName,
   );
 }
 
-function harnessLabel(model: string): string {
-  return model || "Workspace model";
+function modelName(id: string): string {
+  const known: Record<string, string> = {
+    opus: "Opus",
+    sonnet: "Sonnet",
+    haiku: "Haiku",
+    opusplan: "Opus plan",
+    auto: "Auto",
+  };
+  if (known[id]) return known[id];
+  const claude = /^claude-(opus|sonnet|haiku)-(.+)$/i.exec(id);
+  if (claude) {
+    const family = claude[1].toLowerCase();
+    return `${family[0].toUpperCase()}${family.slice(1)} ${claude[2]}`;
+  }
+  return id;
+}
+
+function ModelChip({ model, models, onModel }: {
+  model: string;
+  models: { id: string; label: string }[];
+  onModel: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const label = model ? modelName(model) : "Workspace model";
+  return (
+    <div className="dh-model-wrap">
+      <button
+        type="button"
+        className="dh-model"
+        aria-label="Model"
+        aria-haspopup={models.length > 1 ? "listbox" : undefined}
+        aria-expanded={models.length > 1 ? open : undefined}
+        onClick={() => { if (models.length > 1) setOpen((v) => !v); }}
+      >
+        <Spark />
+        <span>{label}</span>
+      </button>
+      {open && models.length > 1 && (
+        <ul className="dh-model-menu" role="listbox" aria-label="Model">
+          {models.map((m) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={m.id === model}
+                onClick={() => { onModel(m.id); setOpen(false); }}
+              >
+                {m.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Spark() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+      <path fill="currentColor" d="M8 1.2 9.3 6.1 14.2 8 9.3 9.9 8 14.8 6.7 9.9 1.8 8 6.7 6.1z" />
+    </svg>
+  );
+}
+
+function ThreadMark() {
+  return <span className="dh-thread-mark" aria-hidden="true" />;
 }
 
 function RailIcon({ d }: { d: string }) {

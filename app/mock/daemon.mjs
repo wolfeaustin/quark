@@ -1951,6 +1951,10 @@ const server = http.createServer(async (req, res) => {
         if (!b.merge_targets || typeof b.merge_targets !== "object") return invalid(res, "merge_targets must be an object");
         proj.merge_targets = b.merge_targets;
       }
+      if (b.hidden !== undefined) {
+        if (typeof b.hidden !== "boolean") return invalid(res, "hidden must be a boolean");
+        proj.hidden = b.hidden;
+      }
       proj.updated_at = now();
       emit("project.updated", { ...proj }, proj.id);
       return send(res, 200, proj);

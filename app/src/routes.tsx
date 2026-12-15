@@ -33,7 +33,8 @@ type Screens = { [N in Route["name"]]: (r: Extract<Route, { name: N }>) => React
 const framed = (r: Route, project: string, node: React.ReactNode) => <ProjectFrame key={project} route={r} project={project}>{node}</ProjectFrame>;
 
 export const SCREENS: Screens = {
-  projects: () => <Projects />,
+  projects: () => null,
+  all: () => <Projects />,
   board: () => <WorkspaceBoard />,
   allIssues: () => <WorkspaceIssues />,
   allMemory: () => <WorkspaceMemory />,

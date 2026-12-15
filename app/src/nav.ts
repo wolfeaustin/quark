@@ -5,7 +5,8 @@ import { useSyncExternalStore } from "react";
 // captures a value; a trailing `?` makes it optional. A new screen adds a line
 // here and one in `routes.tsx`.
 export const ROUTES = {
-  projects: "", // All projects: what needs you, open PRs, one card per project
+  projects: "", // Deckhand home: a new thread. The stage app's empty state.
+  all: "all", // every project: what needs you, open PRs, one card per project
   board: "work", // every project's workers, one column per state
   allIssues: "issues", // every project's issue list
   allMemory: "memory", // memory proposals across every project

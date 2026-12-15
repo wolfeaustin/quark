@@ -6,7 +6,6 @@ import { href, Route, useRoute } from "../nav";
 import { useStore } from "../store";
 import { projectName } from "../ui/ProjectLabel";
 import { CountBadge } from "../ui";
-import { OpenInEditor } from "./OpenInEditor";
 
 const LAST = "deckhand.project";
 
@@ -21,7 +20,8 @@ function projectOf(route: Route, tasks: Record<string, { project_id: string }>):
 
 function activeTab(route: Route): TabId {
   switch (route.name) {
-    case "projects": case "new": case "import": case "overview": return "overview";
+    case "projects": return "agents";
+    case "all": case "new": case "import": case "overview": return "overview";
     case "board": case "work": return "work";
     case "allIssues": case "issues": return "issues";
     case "prs": case "pr": case "pulls": return "pulls";
@@ -49,12 +49,11 @@ export function WorkspaceBar() {
   const openDecisions = useMemo(() => Object.values(decisions).filter((d) => d.state === "open").length, [decisions]);
   const toReview = useMemo(() => Object.values(proposals).filter((m) => m.state === "proposed").length, [proposals]);
   const openPrs = useMemo(() => Object.values(prs).filter((p) => p.state === "open" || p.state === "draft").length, [prs]);
-  const crumb = fromRoute ? projectName(projects, fromRoute) : "Workspace";
-  const project = fromRoute ? projects[fromRoute] : undefined;
+  const crumb = route.name === "projects" ? "New thread" : fromRoute ? projectName(projects, fromRoute) : "Workspace";
 
   const tabs: { id: TabId; label: string; count?: number; testid: string; to: Route }[] = [
-    { id: "agents", label: "Agents", testid: "nav-conversation", to: pid ? { name: "project", id: pid } : { name: "new" } },
-    { id: "overview", label: "Overview", testid: "nav-overview", to: { name: "projects" } },
+    { id: "agents", label: "Agents", testid: "nav-conversation", to: route.name === "projects" ? { name: "projects" } : pid ? { name: "project", id: pid } : { name: "projects" } },
+    { id: "overview", label: "Overview", testid: "nav-overview", to: { name: "all" } },
     { id: "work", label: "Work", testid: "nav-work", to: { name: "board" } },
     { id: "issues", label: "Issues", testid: "nav-issues", to: { name: "allIssues" } },
     { id: "pulls", label: "Pull requests", count: openPrs, testid: "nav-pulls", to: { name: "prs" } },
@@ -77,12 +76,10 @@ export function WorkspaceBar() {
         ))}
       </nav>
       <div className="ws-crumb">
-        <span className="dh-mark" aria-hidden="true">D</span>
+        <span className="dh-crumb-mark" aria-hidden="true" />
         <span>Deckhand</span>
         <span className="ws-sep">/</span>
         <span className="ws-here">{crumb}</span>
-        <span className="spacer" />
-        {project && <OpenInEditor project={project} />}
       </div>
     </header>
   );

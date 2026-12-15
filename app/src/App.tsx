@@ -1,12 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { RouteView } from "./routes";
 import { resumeWorkspace, useCapabilities, useStore } from "./store";
 import { QuarkLoader, WAKING_LINES } from "./ui/QuarkLoader";
-import { openRemotePanel, StatusBar } from "./shell/StatusBar";
-import { LeftList } from "./shell/LeftList";
-import { WorkspaceBar } from "./shell/WorkspaceBar";
-import { Dock, MOD } from "./shell/Dock";
-import { ShellDrawer, ShellToggle, toggleShellDrawer } from "./shell/ShellDrawer";
+import { openRemotePanel } from "./shell/StatusBar";
+import { DeckhandShell } from "./shell/DeckhandShell";
+import "./shell/shell.css";
+import { toggleShellDrawer } from "./shell/ShellDrawer";
 import { goNextAttention, useAttention } from "./shell/NextAttention";
 import { parseRoute, useRoute } from "./nav";
 import { Palette } from "./Palette";
@@ -15,16 +13,12 @@ import { api, connectionKind, remoteConnection } from "./api";
 import { markInstallSeen, seenInstall, setUpdateStatus, updateBanner, useUpdateStatus } from "./appUpdate";
 import { UpdateBannerView } from "./screens/Updates";
 import { Button } from "./ui";
-import { ScreenBoundary } from "./shell/ScreenBoundary";
 
 
 export function App() {
   const [palette, setPalette] = useState(false);
   const route = useRoute();
   const queue = useAttention();
-  const dock = useRef<HTMLInputElement>(null);
-  // The Agents tab (the project route, or a worker open in it) has the coordinator's own box; every other screen has the dock.
-  const hasDock = route.name !== "project" && route.name !== "task" && route.name !== "sidechat";
   const health = useStore((s) => s.health);
   const caps = useCapabilities();
   useEffect(() => { if (health) void checkFirstRun(); }, [health]);
@@ -45,7 +39,7 @@ export function App() {
       } else if (k === "p") { e.preventDefault(); e.stopPropagation(); setPalette((p) => !p); }
       else if (k === "k") {
         e.preventDefault(); e.stopPropagation(); setPalette(false);
-        const box = dock.current ?? document.querySelector<HTMLElement>('[data-testid="dock"] input, [data-testid="coordinator-chat"] textarea');
+        const box = document.querySelector<HTMLElement>('[data-testid="dock"], [data-testid="coordinator-chat"] textarea');
         box?.focus();
       } else if (k === "j") {
         e.preventDefault(); e.stopPropagation();
@@ -58,21 +52,17 @@ export function App() {
   }, []);
 
   return (
-    <div className="app">
-      <LeftList mod={MOD} />
-      <main className="main">
-        <WorkspaceBar />
-        <AuthExpiredBar />
-        <WorkspaceAsleepBar />
-        {health && caps.updates && <UpdateBar />}
-        <div className="main-stage">
-          {caps.shells !== false && <ShellToggle />}
-          <ScreenBoundary resetKey={JSON.stringify(route)}><RouteView /></ScreenBoundary>
-        </div>
-        {hasDock && <Dock ref={dock} mod={MOD} />}
-        {caps.shells !== false && <ShellDrawer />}
-      </main>
-      <StatusBar />
+    <div className="app dh">
+      <DeckhandShell
+        route={route}
+        banners={(
+          <>
+            <AuthExpiredBar />
+            <WorkspaceAsleepBar />
+            {health && caps.updates && <UpdateBar />}
+          </>
+        )}
+      />
       {palette && <Palette onClose={() => setPalette(false)} />}
     </div>
   );

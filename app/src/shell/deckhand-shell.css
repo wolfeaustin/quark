@@ -1,0 +1,51 @@
+/* Deckhand's window. Near-black green, the stage app's colors, with the thread list
+   on the left and the composer in the middle. */
+.app.dh { display: block; height: 100%; background: hsl(150 40% 1.5%); color: hsl(140 45% 94%); }
+.dh-shell { display: grid; grid-template-columns: 52px 272px minmax(0, 1fr); height: 100%; min-height: 0; background: hsl(150 40% 1.5%); color: hsl(140 40% 93%); }
+.dh-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; background: hsl(150 30% 3%); border-right: 1px solid hsl(150 20% 10%); }
+.dh-rail-btn { width: 32px; height: 32px; border-radius: 8px; color: hsl(140 12% 62%); display: grid; place-items: center; text-decoration: none; }
+.dh-rail-btn:hover, .dh-rail-btn.on { color: hsl(140 40% 92%); background: hsl(150 20% 10%); }
+.dh-side { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: hsl(150 28% 3.5%); border-right: 1px solid hsl(150 18% 11%); }
+.dh-brand { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; color: inherit; text-decoration: none; font: 600 14px var(--sans); }
+.dh-search { display: flex; align-items: center; gap: 8px; margin: 0 12px 10px; padding: 0 10px; height: 34px; border-radius: 8px; border: 1px solid hsl(145 45% 28%); background: hsl(150 30% 5%); color: hsl(140 20% 70%); }
+.dh-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: inherit; font: 13px var(--sans); }
+.dh-search input::placeholder { color: hsl(140 10% 50%); }
+.dh-search-icon { display: grid; place-items: center; color: hsl(140 12% 55%); }
+.dh-threads { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; }
+.dh-thread { display: flex; align-items: flex-start; gap: 8px; padding: 8px; border-radius: 8px; color: inherit; text-decoration: none; }
+.dh-thread:hover, .dh-thread.on { background: hsl(150 20% 8%); }
+.dh-thread-mark { width: 14px; height: 14px; margin-top: 2px; border-radius: 3px; background: hsl(28 78% 54%); flex: none; }
+.dh-thread-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.dh-thread-title { font: 13px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-thread-sub { font: 11px var(--sans); color: hsl(140 10% 58%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-thread-age { margin-left: auto; font: 11px var(--sans); color: hsl(28 70% 62%); flex: none; }
+.dh-thread.settled { margin: 0 8px; }
+.dh-settled { display: flex; align-items: center; gap: 8px; margin: 0 8px; padding: 8px; border: 0; background: none; color: hsl(140 10% 62%); font: 13px var(--sans); cursor: pointer; text-align: left; }
+.dh-settled-n { margin-left: auto; }
+.dh-usage { margin: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid hsl(150 18% 14%); background: hsl(150 25% 4%); color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+.dh-usage-head { font: 12px var(--sans); color: hsl(140 12% 70%); }
+.dh-usage-row { display: flex; justify-content: space-between; font: 12px var(--sans); color: hsl(140 10% 62%); }
+.dh-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: hsl(150 40% 1.5%); }
+.dh-crumb-mark { width: 12px; height: 12px; border-radius: 3px; background: hsl(28 78% 54%); flex: none; }
+.dh-main .ws-bar { background: transparent; border-bottom: 0; }
+.dh-main .ws-tab.on { border-bottom-color: hsl(145 63% 42%); }
+.dh-reconnect { display: flex; align-items: center; gap: 12px; margin: 0 24px 8px; padding: 8px 12px; border-radius: 8px; background: hsl(28 30% 12%); color: hsl(32 40% 78%); font: 13px var(--sans); }
+.dh-reconnect button { margin-left: auto; border: 0; background: transparent; color: hsl(32 70% 62%); font: 600 13px var(--sans); cursor: pointer; }
+.dh-home { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.dh-home-copy { width: min(640px, calc(100% - 48px)); display: flex; flex-direction: column; align-items: stretch; }
+.dh-home h1 { margin: 0 0 22px; text-align: center; font: 600 26px var(--sans); letter-spacing: -0.02em; }
+.dh-composer { border: 1px solid hsl(145 40% 26%); border-radius: 14px; background: hsl(150 30% 4%); padding: 12px 12px 8px; }
+.dh-composer textarea { width: 100%; box-sizing: border-box; resize: none; border: 0; outline: none; background: transparent; color: inherit; font: 14px var(--sans); min-height: 48px; }
+.dh-composer textarea::placeholder { color: hsl(140 10% 48%); }
+.dh-composer-bar { display: flex; align-items: center; gap: 8px; }
+.dh-composer-tool { color: hsl(140 10% 55%); display: grid; place-items: center; }
+.dh-model { margin-left: auto; color: hsl(28 80% 60%); font: 13px var(--sans); }
+.dh-send { width: 28px; height: 28px; border: 0; border-radius: 50%; background: hsl(145 63% 38%); color: hsl(150 40% 8%); display: grid; place-items: center; cursor: pointer; }
+.dh-send:disabled { opacity: 0.45; cursor: default; }
+.dh-home-foot { display: flex; justify-content: space-between; margin-top: 8px; font: 12px var(--sans); color: hsl(140 10% 55%); }
+.dh-home-foot a { color: hsl(140 15% 62%); }
+.dh-home-err { color: hsl(0 70% 70%); font: 13px var(--sans); }
+.dh-card { position: absolute; top: 8px; right: 16px; width: 230px; padding: 8px; border-radius: 12px; border: 1px solid hsl(150 16% 16%); background: hsl(150 22% 7%); display: flex; flex-direction: column; gap: 2px; }
+.dh-card-host { padding: 6px 8px; font: 12px var(--sans); color: hsl(140 12% 70%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-card-row { padding: 7px 8px; border-radius: 8px; color: hsl(140 20% 82%); text-decoration: none; font: 13px var(--sans); }
+.dh-card-row:hover { background: hsl(150 18% 12%); }
